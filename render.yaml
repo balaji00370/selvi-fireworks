@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: selvi-fireworks
+    runtime: static
+    buildCommand: echo "No build step"
+    staticPublishPath: .
