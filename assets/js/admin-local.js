@@ -1,10 +1,10 @@
-/* Admin TEST MODE (no Supabase yet): a pretend backend that keeps everything in this browser,
+/* Admin: a small backend that keeps everything in this browser,
    so the admin screens can be tried out. Sample login: admin@selvi.test / admin123.
-   Products and categories are copied from the Book Now page the first time. Not used once config.js has Supabase. */
+   Products and categories are copied from the Book Now page the first time. */
 (function (w) {
   'use strict';
   var O = w.SelviOrders;
-  if (!O || O.remote) return;
+  if (!O) return;
   var K_DB = 'selvi-local-admin-db', K_SES = 'selvi-local-admin-session', K_PW = 'selvi-local-admin-pw', K_PAY = 'selvi-local-paystatus';
   var rd = function (k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
   var wr = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -42,7 +42,7 @@
       return { bill_no: o.no, created_at: o.date, cust_name: c.name, cust_mobile: O.digits(c.mobile), cust_email: c.email, cust_pin: c.pin, cust_addr: c.addr, cust_city: c.city,
         cust_district: c.district, cust_state: c.state, subtotal: o.subtotal, packing: o.packing, total: o.total, utr: o.payment && o.payment.utr,
         status: o.status, payment_status: o.payment_status || 'pending', screenshot_path: o.payment && o.payment.screenshot ? o.no : null,
-        packed_photo: o.packed_photo || null, lr_copy: o.lr_copy || null,
+        packed_photo: o.packed_photo || null, lr_copy: o.lr_copy || null, review: o.review || null,
         order_items: o.items.map(function (it, i) { return { id: i + 1, code: it.code, name: it.name, rate: it.rate, qty: it.qty, amount: it.amt }; }),
         order_events: (o.history || []).map(function (e, i) { return { id: i + 1, status: e.status, at: e.at, note: '' }; }), notifications: [] };
     });
@@ -106,14 +106,14 @@
       return Promise.resolve({ data: { signedUrl: u || '' } });
     } }; } }
   };
-  w.supabase = { createClient: function () { return client; } };
+  w.SelviDB = client;
   w.SELVI_LOCAL_ADMIN = {
     act: function (b) {
       if (b.action === 'set_status') {
-        if ((b.status === 'packed' || b.status === 'transporting') && !b.file) return Promise.reject(new Error(b.status === 'packed' ? 'Please add the packing photo.' : 'Please upload the LR copy.'));
         if (!O.setStatus(b.no, b.status, b.file)) return Promise.reject(new Error('Order not found.'));
       }
       else if (b.action === 'set_payment') { O.setPayment(b.no, b.payment_status); }
+      else if (b.action === 'review_visibility') { O.setReviewHidden(b.no, b.hidden); }
       else if (b.action === 'undo') { var u = O.undo(b.no); if (u && u.error) return Promise.reject(new Error(u.error)); }
       return Promise.resolve({ ok: true });
     }

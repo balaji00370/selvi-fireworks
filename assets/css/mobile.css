@@ -379,3 +379,10 @@ html, body { overflow-x: clip; }
   .trk-when { margin-left: auto; font-size: 0.7rem; }
   .trk-dot { width: 34px; height: 34px; flex: none; }
 }
+
+/* Book Now bottom bar on small phones: the "Confirm Order & Get Bill" button takes its own full row */
+@media (max-width: 480px) {
+  #total-bar { flex-wrap: wrap; row-gap: 8px; }
+  #total-bar .total-bar-info { width: 100%; justify-content: space-between; }
+  #total-bar .btn-book-now { width: 100%; justify-content: center; text-align: center; }
+}

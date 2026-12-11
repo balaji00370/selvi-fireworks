@@ -6,7 +6,7 @@
   'use strict';
 
   var UPI = { id: 'gokulelangovan7999-1@okaxis', name: 'Selvi Fireworks' };
-  var CONTACT = { phone: '+91-86101-63060', city: 'Sivakasi' };   // TEST number; restore the official one before launch
+  var CONTACT = { phone: '+91-91590-17999', city: 'Sivakasi' };
   var KEY_PENDING = 'selvi-pending-order', KEY_ORDERS = 'selvi-orders';
   var STAGES = [
     { key: 'placed',       label: 'Order placed',  icon: '📋', note: 'We received your order and payment screenshot.' },
@@ -31,7 +31,7 @@
     try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
   }
   function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return String(s == null ? '' : s).replace(/&amp;/g, '&').replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
@@ -94,7 +94,7 @@
         no: nextBillNo(now), date: now.toISOString(),
         customer: pending.customer, items: pending.items,
         subtotal: pending.subtotal, packing: pending.packing, total: pending.total,
-        payment: payment, status: 'placed', payment_status: 'pending',
+        payment: payment, status: 'placed', payment_status: 'pending', account: Orders.me(),
         history: [{ status: 'placed', at: now.toISOString() }]
       };
       list.unshift(order);
@@ -127,11 +127,7 @@
     },
     /* photo of a product: the one the admin uploaded, else the old prod_N.jpg file */
     productImg: function (p) {
-      if (p && p.image_path) {
-        if (/^data:/.test(p.image_path)) return p.image_path;
-        var c = w.SELVI_CONFIG || {};
-        if (c.supabaseUrl) return c.supabaseUrl.replace(/\/$/, '') + '/storage/v1/object/public/product-images/' + p.image_path;
-      }
+      if (p && p.image_path && /^data:/.test(p.image_path)) return p.image_path;
       return 'assets/images/products/prod_' + (p ? p.pid : '') + '.jpg';
     },
     paid: function (o) { return !!o && o.payment_status === 'verified'; },
@@ -145,9 +141,7 @@
     /* link for a stored packing photo / LR copy (test mode keeps the file itself in the order) */
     fileUrl: function (p) {
       if (!p) return '';
-      if (/^data:/.test(p)) return p;
-      var c = w.SELVI_CONFIG || {};
-      return c.supabaseUrl ? c.supabaseUrl.replace(/\/$/, '') + '/storage/v1/object/public/dispatch-files/' + p : '';
+      return /^data:/.test(p) ? p : '';
     },
     setPayment: function (no, ps) {
       var list = Orders.all(), hit = false;
@@ -195,71 +189,42 @@
     }
   };
 
-  /* ===== Online mode (Supabase) =====
-     When assets/js/config.js has a Supabase URL + anon key, orders are saved on the server and the same
-     page code uses the async functions below. Without it, everything keeps working in this browser only. */
-  var cfg = w.SELVI_CONFIG || {};
-  Orders.remote = !!(cfg.supabaseUrl && cfg.anonKey);
-  var KEY_REFS = 'selvi-order-refs';       // online mode: which orders this device placed {no, mobile}
-
-  function call(fn, body, token, extra) {
-    return fetch(cfg.supabaseUrl.replace(/\/$/, '') + '/functions/v1/' + fn, {
-      method: 'POST',
-      headers: Object.assign({ 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: 'Bearer ' + (token || cfg.anonKey) }, extra || {}),
-      body: JSON.stringify(body)
-    }).then(function (r) {
-      return r.json().catch(function () { return { ok: false, message: 'Unexpected reply from the server.' }; }).then(function (j) {
-        if (!r.ok || !j.ok) { var e = new Error(j.message || 'Something went wrong. Please try again.'); e.code = j.error; e.status = r.status; throw e; }
-        return j;
-      });
-    }, function () { throw new Error('Could not reach the server. Please check your internet connection and try again.'); });
-  }
-  Orders.call = call;
-
-  function addRef(no, mobile) {
-    var refs = read(KEY_REFS, []).filter(function (r) { return r.no !== no; });
-    refs.unshift({ no: no, mobile: digits(mobile) });
-    write(KEY_REFS, refs.slice(0, 30));
-  }
-  Orders.refMobile = function (no) {
-    no = String(no || '').toUpperCase();
-    var r = read(KEY_REFS, []).filter(function (x) { return x.no === no; })[0];
-    return r ? r.mobile : '';
-  };
+  /* ===== Orders live in this browser only (no server) ===== */
+  Orders.remote = false;
+  Orders.refMobile = function () { return ''; };
 
   /* place the order: resolves with the saved order (bill number etc.) */
   Orders.submit = function (pending, payment) {
-    if (!Orders.remote) {
-      var o = Orders.create(pending, payment);
-      return o ? Promise.resolve(o) : Promise.reject(new Error('Your browser storage is full, so the order could not be saved.'));
-    }
-    return call('submit-order', {
-      items: pending.items.map(function (i) { return { pid: parseInt(i.pid, 10), qty: i.qty }; }),
-      customer: pending.customer, utr: payment.utr || '', screenshot: payment.screenshot, client_total: pending.total
-    }, null, { 'x-customer-token': (function () { try { return localStorage.getItem('selvi-customer-token') || ''; } catch (e) { return ''; } })() }).then(function (j) { addRef(j.order.no, j.order.customer.mobile); return j.order; });
+    var o = Orders.create(pending, payment);
+    return o ? Promise.resolve(o) : Promise.reject(new Error('Your browser storage is full, so the order could not be saved.'));
   };
-
   /* look an order up by bill number + mobile */
-  Orders.fetch = function (no, mobile) {
-    if (!Orders.remote) return Promise.resolve(Orders.find(no, mobile));
-    return call('get-order', { no: no, mobile: mobile }).then(function (j) { addRef(j.order.no, mobile); return j.order; },
-      function (e) { if (e.code === 'NOT_FOUND') return null; throw e; });
-  };
-
-  /* the orders this device has placed */
-  Orders.myOrders = function () {
-    if (!Orders.remote) return Promise.resolve(Orders.all());
-    var local = Promise.all(read(KEY_REFS, []).map(function (r) {
-      return call('get-order', { no: r.no, mobile: r.mobile }).then(function (j) { return j.order; }, function () { return null; });
-    })).then(function (list) { return list.filter(Boolean); });
+  Orders.fetch = function (no, mobile) { var o = Orders.find(no, mobile); return Promise.resolve(o && Orders.isMine(o) ? o : null); };
+  /* the mobile number of the customer who is logged in now ('' when nobody is) */
+  Orders.me = function () {
     var token = ''; try { token = localStorage.getItem('selvi-customer-token') || ''; } catch (e) {}
-    if (!token) return local;
-    // logged in: every order placed with the account's verified mobile number, on any device
-    var acct = call('account', { action: 'orders' }, null, { 'x-customer-token': token }).then(function (j) { return j.orders || []; }, function () { return []; });
-    return Promise.all([acct, local]).then(function (r) {
-      var seen = {}, all = r[0].concat(r[1]).filter(function (x) { if (seen[x.no]) return false; seen[x.no] = 1; return true; });
-      return all.sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
-    });
+    if (!token) return '';
+    var sess = read('selvi-local-sessions', {}), prof = read('selvi-customer', null);
+    return digits((sess && sess[token]) || (prof && prof.mobile));
+  };
+  /* an order belongs to the account that booked it; older orders (no account saved) go by their mobile number */
+  Orders.isMine = function (o) {
+    var me = Orders.me();
+    return !!(o && me && (o.account ? o.account === me : digits(o.customer && o.customer.mobile) === me));
+  };
+  /* the logged-in customer's orders */
+  Orders.myOrders = function () { return Promise.resolve(Orders.all().filter(Orders.isMine)); };
+
+  /* customer review of a delivered order (shown on the home page; the admin can hide it) */
+  Orders.saveReview = function (no, review) {
+    var list = Orders.all(), hit = false;
+    list.forEach(function (o) { if (o.no === no && o.status === 'arrived') { o.review = review; hit = true; } });
+    return hit && write(KEY_ORDERS, list);
+  };
+  Orders.setReviewHidden = function (no, hidden) {
+    var list = Orders.all(), hit = false;
+    list.forEach(function (o) { if (o.no === no && o.review) { o.review.hidden = !!hidden; hit = true; } });
+    return hit && write(KEY_ORDERS, list);
   };
 
   w.SelviOrders = Orders;

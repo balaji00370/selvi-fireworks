@@ -5,7 +5,7 @@
 (function (w) {
   'use strict';
   var O = w.SelviOrders; if (!O) return;
-  var KEY = 'selvi-settings', cfg = w.SELVI_CONFIG || {};
+  var KEY = 'selvi-settings';
   var R = w.SELVI_RULES = { pack: 3, min: 5000, open: true };
   var S = {};
   try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
@@ -30,14 +30,13 @@
     if (bar) bar.hidden = R.open;
     if (typeof w.updateTotals === 'function') { try { w.updateTotals(); } catch (e) {} }
   }
-  var LOCAL = null;   // test mode: the test admin keeps its data in this browser
-  if (!O.remote) { try { LOCAL = JSON.parse(localStorage.getItem('selvi-local-admin-db') || 'null'); } catch (e) {} if (!LOCAL) return; }
+  var LOCAL = null;   // the admin keeps its data in this browser
+  { try { LOCAL = JSON.parse(localStorage.getItem('selvi-local-admin-db') || 'null'); } catch (e) {} if (!LOCAL) return; }
   if (LOCAL) { var ls = {}; LOCAL.settings.forEach(function (r) { ls[r.key] = r.value; }); S = ls; }
   apply(S);
   document.addEventListener('DOMContentLoaded', function () { fill(S); });
   if (LOCAL) { document.addEventListener('DOMContentLoaded', function () { build(); }); }
 
-  var base = O.remote ? cfg.supabaseUrl.replace(/\/+$/, '') + '/rest/v1/' : '', H = O.remote ? { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey } : {};
   function get(path) {
     if (LOCAL) {
       var t = path.split('?')[0], rows = LOCAL[t] || [];
@@ -45,7 +44,7 @@
       if (t !== 'settings') rows = rows.slice().sort(function (a, b) { return (a.rank || 0) - (b.rank || 0); });
       return Promise.resolve(rows);
     }
-    return fetch(base + path, { headers: H }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    return Promise.resolve([]);
   }
 
   function loadSettings() {
@@ -105,6 +104,7 @@
       }
       document.querySelectorAll('.qty-input').forEach(function (i) { if (keep[i.dataset.pid]) i.value = keep[i.dataset.pid]; });
       if (focusPid) { var fe = document.querySelector('.qty-input[data-pid="' + focusPid + '"]'); if (fe) fe.focus(); }
+      if (w.SELVI_RESTORE) w.SELVI_RESTORE();   // "Edit order": bring back quantities of products that were just built
       if (typeof w.updateTotals === 'function') w.updateTotals();
     }).catch(function () {});
   }

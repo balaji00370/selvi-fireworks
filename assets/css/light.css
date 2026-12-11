@@ -520,3 +520,105 @@
 [data-theme="light"] .mfg-grid .anim-fade-right > div:last-child > div:nth-child(even) { background: #ffffff !important; border: 1.5px solid #FFA500 !important; }
 [data-theme="light"] .mfg-grid .anim-fade-right > div:last-child > div:hover,
 [data-theme="light"] .mfg-grid .anim-fade-right > div:last-child > div:nth-child(even):hover { background: #FFD700 !important; }
+
+/* ─────────  13. FESTIVE SUNSET (final light palette; overrides the sections above)  ─────────
+   Page #FFF8EE · cards #FFFFFF · orange #C25E00 for links/labels · hero & CTA gradient #FFA500→#FFD700 (dark text)
+   Card hover = orange border + soft glow · navbar = ivory glass + thin gold line · price headers = #1A1408 bar, gold text */
+[data-theme="light"] {
+  --bg-primary: #FFF8EE; --bg-secondary: #FFF8EE; --bg-card: #ffffff; --bg-card-hover: #ffffff;
+  --sun: #C25E00; --glow: 0 12px 30px rgba(255, 165, 0, 0.22);
+}
+[data-theme="light"] body { background: #FFF8EE; }
+[data-theme="light"] ::-webkit-scrollbar-track { background: #FFF8EE; }
+[data-theme="light"] :is(.features-strip, .about-snippet, .mfg-section) { background: #FFF8EE; }
+
+/* cards: white, soft orange edge; hover = orange border + glow (no yellow fill) */
+[data-theme="light"] :is(.feature-card, .category-card, .product-card, .testimonial-card, .why-card, .value-card,
+                         .contact-card, .hours-card, .stat-card, .mfg-highlight-item, .story-visual-box, .photo-tile),
+[data-theme="light"] :is(.feature-card, .category-card, .product-card, .testimonial-card, .why-card, .value-card,
+                         .contact-card, .hours-card, .stat-card, .mfg-highlight-item, .story-visual-box):nth-child(even) {
+  --tile: #ffffff; --tile-hover: #ffffff; background: #ffffff;
+  border: 1.5px solid rgba(255, 165, 0, 0.4); box-shadow: 0 4px 14px rgba(26, 20, 8, 0.06);
+}
+[data-theme="light"] :is(.feature-card, .category-card, .product-card, .testimonial-card, .why-card, .value-card,
+                         .contact-card, .hours-card, .stat-card, .mfg-highlight-item, .story-visual-box, .photo-tile):is(:hover, :focus-visible, :focus-within, :active) {
+  background: #ffffff; border-color: #FFA500; box-shadow: var(--glow);
+}
+[data-theme="light"] :is(.order-summary-card, .landscape-card, .contact-form-wrapper, .modal-box, .map-placeholder) {
+  background: #ffffff; border: 1.5px solid rgba(255, 165, 0, 0.4); box-shadow: 0 4px 14px rgba(26, 20, 8, 0.06);
+}
+[data-theme="light"] .mfg-grid .anim-fade-right > div:last-child > div:hover,
+[data-theme="light"] .mfg-grid .anim-fade-right > div:last-child > div:nth-child(even):hover { background: #ffffff !important; border-color: #FFA500 !important; box-shadow: var(--glow); }
+
+/* hero + call-to-action: orange → yellow, dark text */
+[data-theme="light"] :is(.hero, .page-hero, .bn-hero, .cta-banner, .bulk-banner) { background: linear-gradient(135deg, #FFA500 0%, #FFD700 100%); }
+[data-theme="light"] :is(.page-hero, .bn-hero) { border-bottom: 2px solid #FFD700; }
+
+/* navbar: ivory glass + thin gold line */
+[data-theme="light"] #navbar:not(.scrolled), [data-theme="light"] #navbar.scrolled {
+  background: rgba(255, 248, 238, 0.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border-bottom: 2px solid #FFD700; box-shadow: 0 2px 12px rgba(26, 20, 8, 0.06);
+}
+[data-theme="light"] .mobile-nav { background: rgba(255, 248, 238, 0.97); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 2px solid #FFD700; }
+[data-theme="light"] .total-bar { background: rgba(255, 248, 238, 0.92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 2px solid #FFD700; }
+[data-theme="light"] footer { background: #ffffff; border-top: 2px solid #FFD700; }
+[data-theme="light"] .cat-nav { background: rgba(255, 248, 238, 0.95); border-bottom: 2px solid #FFD700; }
+[data-theme="light"] :is(.nav-links a, .mobile-nav a):hover { background: rgba(255, 165, 0, 0.16); color: #C25E00; }
+
+/* orange for links and labels */
+[data-theme="light"] .section-label { background: rgba(255, 165, 0, 0.14); color: #C25E00; border: 1px solid rgba(224, 123, 0, 0.35); }
+[data-theme="light"] :is(footer a, .contact-card a, .about-text a, .hours-card a, .pay-cust a):not(.btn):not(.social-btn) { color: #C25E00; }
+[data-theme="light"] footer .footer-links a:hover { color: #C25E00; background: rgba(255, 165, 0, 0.14); }
+[data-theme="light"] footer .footer-col-title { color: #C25E00; }
+[data-theme="light"] .cat-nav-btn { border-color: rgba(255, 165, 0, 0.6); }
+
+/* price lists: dark bar, gold text */
+[data-theme="light"] :is(.price-cat-header, .landscape-card-header, .price-table thead th, .price-table th) { background: #1A1408; color: #FFD700; }
+[data-theme="light"] :is(.price-cat-header, .landscape-card-header) :is(*, h2, h3, span, small) { color: #FFD700; }
+[data-theme="light"] .price-table tbody tr:hover { background: rgba(255, 165, 0, 0.12); }
+[data-theme="light"] .sidebar-title { background: #1A1408; }
+[data-theme="light"] .sidebar-title, [data-theme="light"] .order-summary-card .sidebar-title, [data-theme="light"] .order-summary-card .sidebar-title * { color: #FFD700; }
+
+/* ─────────  14. GLASS EFFECT (light mode)  ─────────
+   Frosted white panels over a soft orange/yellow glow. Same palette, just see-through + blur. */
+[data-theme="light"] body {
+  background-color: #FFF8EE;
+  background-image:
+    radial-gradient(900px 520px at 8% 6%, rgba(255, 215, 0, 0.30), transparent 62%),
+    radial-gradient(800px 560px at 96% 28%, rgba(255, 165, 0, 0.22), transparent 62%),
+    radial-gradient(900px 600px at 30% 98%, rgba(255, 215, 0, 0.22), transparent 62%);
+  background-attachment: fixed;
+}
+[data-theme="light"] :is(.features-strip, .about-snippet, .mfg-section) { background: transparent; }
+
+[data-theme="light"] :is(.feature-card, .category-card, .product-card, .testimonial-card, .why-card, .value-card,
+                         .contact-card, .hours-card, .stat-card, .mfg-highlight-item, .story-visual-box, .photo-tile,
+                         .order-summary-card, .landscape-card, .contact-form-wrapper, .modal-box, .map-placeholder, .notice-box),
+[data-theme="light"] :is(.feature-card, .category-card, .product-card, .testimonial-card, .why-card, .value-card,
+                         .contact-card, .hours-card, .stat-card, .mfg-highlight-item, .story-visual-box):nth-child(even) {
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 8px 28px rgba(224, 123, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+[data-theme="light"] :is(.feature-card, .category-card, .product-card, .testimonial-card, .why-card, .value-card,
+                         .contact-card, .hours-card, .stat-card, .mfg-highlight-item, .story-visual-box, .photo-tile):is(:hover, :focus-visible, :focus-within, :active) {
+  background: rgba(255, 255, 255, 0.72); border-color: #FFA500;
+  box-shadow: 0 12px 30px rgba(255, 165, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+[data-theme="light"] .mfg-grid .anim-fade-right > div:last-child > div,
+[data-theme="light"] .mfg-grid .anim-fade-right > div:last-child > div:nth-child(even) {
+  background: rgba(255, 255, 255, 0.55) !important; border: 1.5px solid rgba(255, 255, 255, 0.8) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+}
+[data-theme="light"] .photo-tile .photo-frame { background: rgba(255, 255, 255, 0.6); }
+
+/* bars, menus, footer */
+[data-theme="light"] #navbar:not(.scrolled), [data-theme="light"] #navbar.scrolled { background: rgba(255, 255, 255, 0.55); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); }
+[data-theme="light"] .mobile-nav { background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); }
+[data-theme="light"] :is(.total-bar, .cat-nav) { background: rgba(255, 255, 255, 0.6); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); }
+[data-theme="light"] footer { background: rgba(255, 255, 255, 0.55); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); }
+[data-theme="light"] .cat-nav-btn, [data-theme="light"] :is(.filter-btn, .gallery-filter-btn) { background: rgba(255, 255, 255, 0.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+[data-theme="light"] :is(.cat-nav-btn, .filter-btn, .gallery-filter-btn):is(:hover, .active) { background: linear-gradient(135deg, rgba(255, 215, 0, 0.9), rgba(255, 165, 0, 0.9)); }
+[data-theme="light"] :is(input, select, textarea):not([type=checkbox]):not([type=radio]):not([type=file]) { background: rgba(255, 255, 255, 0.7); }
+[data-theme="light"] #lightbox { background: rgba(255, 248, 238, 0.82); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }

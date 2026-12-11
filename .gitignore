@@ -14,3 +14,6 @@ supabase/tests/node_modules/
 # Claude session notes (local only, never commit)
 CONTEXT.md
 HANDOFF.md
+
+# Large original videos (compress before publishing)
+assets/videos/*.mp4

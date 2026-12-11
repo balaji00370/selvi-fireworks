@@ -1,11 +1,10 @@
-/* login.html: sign up / log in with a mobile number and a 6-digit code (OTP). */
+/* login.html: log in with name + mobile number; sign up also needs a 6-digit code (OTP). */
 (function () {
   'use strict';
   var O = window.SelviOrders, A = window.SelviAccount;
   var $ = function (id) { return document.getElementById(id); };
   if (!$('lg-wrap')) return;
 
-  if (!O.remote) $('lg-testnote').hidden = false;
   var params = new URLSearchParams(location.search);
   var next = params.get('next') || '';
   if (!/^[a-z0-9_\-]+\.html(\?[\w=&%\-]*)?$/i.test(next)) next = 'account.html';   // only pages of this site
@@ -21,7 +20,11 @@
     $('tab-signup').classList.toggle('on', m === 'signup');
     $('lg-signup-only').hidden = false; $('lg-email-wrap').hidden = m !== 'signup';
     $('lg-title').textContent = m === 'login' ? 'Welcome back' : 'Create your account';
-    $('lg-send').textContent = 'Send OTP';
+    $('lg-send').textContent = m === 'login' ? 'Login' : 'Send OTP';
+    var sub = $('lg-wrap').querySelector('.lg-sub');
+    if (sub) sub.textContent = m === 'login' ? 'Enter your name and mobile number to log in.' : 'We will send a one-time code to your mobile number. No password needed.';
+    if ($('lg-testnote')) $('lg-testnote').hidden = m === 'login';
+    $('step-2').hidden = true; $('step-1').hidden = false; clearInterval(timer);
     say('');
   }
   $('tab-login').addEventListener('click', function () { setMode('login'); });
@@ -58,6 +61,13 @@
     mobile = $('lg-mobile').value.replace(/\D/g, '').slice(-10);
     if (!/^[6-9]\d{9}$/.test(mobile)) { say('Enter a valid 10-digit mobile number.', true); return; }
     if ($('lg-name').value.trim().length < 2) { say('Please enter your name.', true); return; }
+    if (mode === 'login') {   // no code needed to log in
+      var btn = $('lg-send'); btn.disabled = true; say('Checking…');
+      A.api('login', { mobile: mobile, name: $('lg-name').value }).then(function (j) {
+        A.save(j.token, j.customer); say('Logged in ✓'); location.replace(next);
+      }, function (err) { btn.disabled = false; say(err.message, true); });
+      return;
+    }
     say('Sending code…'); sendCode($('lg-send'));
   });
 

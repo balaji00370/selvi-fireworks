@@ -57,5 +57,11 @@
   var mobile = O.remote ? (O.refMobile(no) || (params.get('m') || '').replace(/\D/g, '')) : '';
   if (O.remote && !mobile) { missing('Enter the mobile number used for this order to see the bill.'); return; }
   var found = O.remote ? O.fetch(no, mobile) : Promise.resolve(O.get(no));   // this browser's own orders need no mobile number
-  found.then(function (o) { if (o) show(o); else missing(); }, function (err) { missing(err.message); });
+  // only the customer who booked it (or a logged-in admin) may see a bill
+  var adminIn = false; try { adminIn = !!localStorage.getItem('selvi-local-admin-session'); } catch (e) {}
+  found.then(function (o) {
+    if (!o) missing();
+    else if (adminIn || O.isMine(o)) show(o);
+    else missing(O.me() ? 'This bill belongs to another account.' : 'Please log in with your mobile number to see this bill.');
+  }, function (err) { missing(err.message); });
 })();

@@ -1,17 +1,15 @@
-/* Admin page: log in, see orders, check payment screenshots, move orders Packed -> Transporting -> Arrived.
-   Reads orders through Supabase (Row Level Security lets only people listed in the `admins` table see them);
-   changes go through the admin-update Edge Function, which also sends the customer's messages. */
+/* Admin page: log in, see orders, mark them Paid / Packed / Transporting / Arrive Soon (with undo).
+   Everything is kept in this browser by admin-local.js. */
 (function () {
   'use strict';
   var O = window.SelviOrders;
-  var cfg = window.SELVI_CONFIG || {};
   var $ = function (id) { return document.getElementById(id); };
   var esc = O.esc, money = O.money;
 
-  if ((!O.remote && !window.SELVI_LOCAL_ADMIN) || !window.supabase) {
+  if (!window.SELVI_LOCAL_ADMIN || !window.SelviDB) {
     $('adm-setup').hidden = false; $('adm-login').hidden = true; return;
   }
-  var sb = window.supabase.createClient(cfg.supabaseUrl, cfg.anonKey);
+  var sb = window.SelviDB;
   var orders = [], filter = 'all', query = '', openNo = null, token = '';
   var NEXT = { placed: 'packed', packed: 'transporting', transporting: 'arrived' };
   var LABEL = { placed: 'Order placed', packed: 'Packed', transporting: 'Transporting', arrived: 'Arrive Soon', cancelled: 'Cancelled' };
@@ -51,7 +49,11 @@
       $('adm-login').hidden = true; $('adm-app').hidden = false;
       $('adm-user').textContent = session.user.email;
       load();
-      setInterval(load, 60000);
+      // new bookings and status changes show up by themselves (no reload)
+      setInterval(function () { if (!document.hidden) load(); }, 4000);
+      window.addEventListener('storage', function (e) { if (e.key === 'selvi-orders') load(); });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+      window.addEventListener('focus', load); window.addEventListener('pageshow', load);
       window.SELVI_ADMIN_SB = sb;
       window.dispatchEvent(new CustomEvent('selvi-admin-ready', { detail: { sb: sb } }));
     });
@@ -61,11 +63,14 @@
   sb.auth.onAuthStateChange(function (_e, s) { if (s) token = s.access_token; });
 
   /* ---------- list ---------- */
+  var lastSig = '';
   function load() {
     return sb.from('orders').select('*, order_items(*), order_events(*), notifications(*)')
       .order('created_at', { ascending: false }).limit(300).then(function (r) {
         if (r.error) { say($('adm-msg'), 'Could not load orders: ' + r.error.message, true); return; }
-        orders = r.data || []; render();
+        var next = r.data || [], sig = JSON.stringify(next);
+        if (sig === lastSig) return;   // nothing changed: leave the screen alone
+        lastSig = sig; orders = next; render();
       });
   }
 
@@ -142,24 +147,24 @@
     if (o.status === 'placed' && !paid) {
       need = '<p class="adm-hint bad">Step 1: mark the payment as received. After that you can add the packing photo and pack the order.</p>';
     } else if (next === 'packed') {
-      need = '<div class="adm-need"><label class="adm-file" for="adm-file"><span>&#128247; Take packing photo</span>' +
+      need = '<div class="adm-need"><label class="adm-file" for="adm-file"><span>&#128247; Take packing photo <em>(optional)</em></span>' +
         '<input id="adm-file" type="file" accept="image/*" capture="environment"></label>' +
         '<div class="adm-preview" id="adm-preview" hidden></div>' +
         '</div>';
     } else if (next === 'transporting') {
-      need = '<div class="adm-need"><label class="adm-file" for="adm-file"><span>&#128206; Upload LR copy</span>' +
+      need = '<div class="adm-need"><label class="adm-file" for="adm-file"><span>&#128206; Upload LR copy <em>(optional)</em></span>' +
         '<input id="adm-file" type="file" accept="image/*,application/pdf"></label>' +
         '<div class="adm-preview" id="adm-preview" hidden></div></div>';
     }
     var files = (photo || lr) ? '<h3>Dispatch files</h3><div class="adm-files">' +
-      (photo ? '<div><small>Packing photo</small><a href="' + photo + '" target="_blank" rel="noopener"><img alt="Packing photo" src="' + photo + '"></a></div>' : '') +
-      (lr ? '<div><small>LR copy</small>' + (isPdf(lr) ? '<a class="btn btn-outline btn-sm" href="' + lr + '" target="_blank" rel="noopener">Open LR copy (PDF)</a>' : '<a href="' + lr + '" target="_blank" rel="noopener"><img alt="LR copy" src="' + lr + '"></a>') + '</div>' : '') + '</div>' : '';
+      (photo ? '<div><small>Packing photo</small><a href="' + photo + '" data-view="' + photo + '" data-kind="img" data-title="Packing photo - ' + o.bill_no + '"><img alt="Packing photo" src="' + photo + '"></a></div>' : '') +
+      (lr ? '<div><small>LR copy</small>' + (isPdf(lr) ? '<a class="btn btn-outline btn-sm" href="' + lr + '" data-view="' + lr + '" data-kind="pdf" data-title="LR copy - ' + o.bill_no + '">Open LR copy (PDF)</a>' : '<a href="' + lr + '" data-view="' + lr + '" data-kind="img" data-title="LR copy - ' + o.bill_no + '"><img alt="LR copy" src="' + lr + '"></a>') + '</div>' : '') + '</div>' : '';
     var mainBtn;
     if (o.status === 'placed' && !paid) {
       mainBtn = '<button type="button" class="main" data-pay="verified">✓ Mark as Paid</button>' +
         '<button type="button" class="bad" data-pay="rejected"' + (o.payment_status === 'rejected' ? ' disabled' : '') + '>✗ Payment not received</button>';
     } else if (next) {
-      mainBtn = '<button type="button" class="main" id="adm-next" data-st="' + next + '"' + ((next === 'packed' || next === 'transporting') ? ' disabled' : '') + '>Mark as ' + LABEL[next] + '</button>';
+      mainBtn = '<button type="button" class="main" id="adm-next" data-st="' + next + '"' + ((next === 'packed' && !paid) ? ' disabled' : '') + '>Mark as ' + LABEL[next] + '</button>';
     } else {
       mainBtn = '<span class="adm-none">' + (o.status === 'arrived' ? 'Delivered. Remember to call the customer.' : 'Order cancelled.') + '</span>';
     }
@@ -175,6 +180,7 @@
       '<h3>Payment</h3><p>Total to receive: <b>' + money(o.total) + '</b>' + (o.utr ? '<br>UPI reference: ' + esc(o.utr) : '') + '<br>' +
       (paid ? 'Payment received &#10003;' : 'The customer pays using the QR / UPI ID on the bill. Mark it as received once it reaches the bank account.') + '</p>' +
       '<div id="adm-proof" class="adm-proof">Loading screenshot…</div>' +
+      (o.review ? '<h3>Customer review</h3><div class="adm-review"><div class="rev-stars-view">' + '★★★★★'.slice(0, o.review.stars) + '<span class="stars-off">' + '★★★★★'.slice(o.review.stars) + '</span></div><p>' + esc(o.review.text) + '</p>' + (/^data:image\//.test(o.review.photo || '') ? '<a class="rev-thumb" href="#" data-view="' + o.review.photo + '" data-kind="img" data-title="Review photo - ' + o.bill_no + '"><img src="' + o.review.photo + '" alt="Review photo"></a>' : '') + '<small>' + esc(o.review.name) + (o.review.city ? ', ' + esc(o.review.city) : '') + ' &middot; ' + (o.review.hidden ? 'Hidden from the website' : Number(o.review.stars) >= 4 ? 'Shown on the home page' : 'Not shown on the home page (below 4 stars)') + '</small><button type="button" class="btn btn-outline btn-sm" id="adm-rev">' + (o.review.hidden ? 'Show on website' : 'Hide from website') + '</button></div>' : '') +
       '<h3>History</h3><ul class="adm-list">' + events + '</ul><h3>Messages sent</h3><ul class="adm-list">' + notes + '</ul>' +
       '</div><div>' +
       '<h3>Dispatch</h3>' + need + '<div class="adm-actions">' + mainBtn + cancelBtn + '</div>' + undoHtml +
@@ -188,7 +194,7 @@
     var enable = function () {
       var f = picked[key]; if (!pv || !go) return;
       pv.hidden = !f; pv.innerHTML = f ? (/^data:application\/pdf/.test(f) ? '<span>&#128206; LR copy PDF added &#10003;</span>' : '<img alt="Selected file" src="' + f + '">') : '';
-      go.disabled = !f || (next === 'packed' && !paid);
+      go.disabled = (next === 'packed' && !paid);
     };
     if (fin) {
       fin.addEventListener('change', function () {
@@ -199,6 +205,7 @@
     }
     $('adm-close').addEventListener('click', function () { openNo = null; box.hidden = true; render(); });
     $('adm-viewbill').addEventListener('click', function () { showBill(o); });
+    if ($('adm-rev')) $('adm-rev').addEventListener('click', function () { act({ action: 'review_visibility', no: o.bill_no, hidden: !o.review.hidden }); });
     box.querySelectorAll('[data-st]').forEach(function (b) {
       b.addEventListener('click', function () {
         var st = b.getAttribute('data-st');
@@ -301,8 +308,7 @@
     var m = $('adm-d-msg'); say(m, 'Saving…');
     return sb.auth.getSession().then(function (r) {
       var t = r.data && r.data.session ? r.data.session.access_token : token;
-      if (window.SELVI_LOCAL_ADMIN) return window.SELVI_LOCAL_ADMIN.act(body);
-      return O.call('admin-update', body, t);
+      return window.SELVI_LOCAL_ADMIN.act(body);
     }).then(function () { say(m, 'Saved.'); return load().then(function () { return true; }); }, function (e) { say(m, e.message || 'Could not save.', true); return false; });
   }
 })();

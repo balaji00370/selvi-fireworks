@@ -13,11 +13,11 @@
 
 ## How to work on this project
 - Static site: plain HTML + CSS + vanilla JS. No framework, no build step. Do not add frameworks or npm to the site.
-- Dark mode is final and must not change. All light-mode styling goes in `assets/css/light.css`
-  (every rule scoped `[data-theme="light"]`). All phone/tablet fixes go in `assets/css/mobile.css` (loaded last).
+- The site is LIGHT MODE ONLY (user decision 2026-11-25: dark mode and the toggle were removed). All styling goes in `assets/css/light.css`
+  (every rule scoped `[data-theme="light"]`; every page has `data-theme="light"`). Do not bring dark mode back. All phone/tablet fixes go in `assets/css/mobile.css` (loaded last).
 - After editing a CSS/JS file, bump its `?v=N` in the `<link>`/`<script>` tags of the pages that use it (browser cache).
 - Check visual changes in a real browser before saying they are done (headless Edge; see CONTEXT.md → Testing).
-- Use only the colours already in use (gold/black for dark; white/yellow #FFD700/orange #FFA500/black for light; blue nowhere).
+- Colours follow the current theme in `assets/css/lemon.css` (user decision 2026-12-08: lemon #FFF21A, charcoal #171717, lavender #A66BFF, white; loaded last, so theme changes go there). Do not add other colours.
 - Never invent business facts (licence numbers, prices, phone numbers, social links). Ask the user.
 - Keep test scripts and screenshots in the session scratchpad, never in the project.
 - Reply to the user in simple English; they are not a developer. Be concise.

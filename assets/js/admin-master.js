@@ -1,5 +1,5 @@
 /* Admin: Products, Categories, Brands, Settings and Password (the "control panel" sections of the old admin).
-   Admins change the data in Supabase; the website reads the same tables, so changes show on the site. */
+   Admins change the data here; the website reads the same data, so changes show on the site. */
 (function () {
   'use strict';
   var O = window.SelviOrders, $ = function (id) { return document.getElementById(id); }, esc = O.esc;
@@ -16,13 +16,14 @@
   }
 
   /* ---------- section switcher ---------- */
-  var SECTIONS = ['orders', 'products', 'categories', 'brands', 'settings', 'password'];
+  var SECTIONS = ['orders', 'dashboard', 'products', 'categories', 'brands', 'settings', 'password'];
   function show(name) {
     if (SECTIONS.indexOf(name) < 0) name = 'orders';
     SECTIONS.forEach(function (s) { $('v-' + s).hidden = s !== name; });
     document.querySelectorAll('#adm-tabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === name); });
     say('');
-    if (name !== 'orders' && ready) VIEWS[name]();
+    if (name === 'dashboard') { if (ready && window.SelviDashboard) window.SelviDashboard.show(); }
+    else if (name !== 'orders' && ready) VIEWS[name]();
     try { history.replaceState(null, '', '#' + name); } catch (e) {}
   }
   $('adm-tabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-v]'); if (b) show(b.getAttribute('data-v')); });
@@ -116,12 +117,7 @@
         if (x.img) {
           if (pend[x.k]) {   // a new photo was chosen: keep it in the browser (test mode) or upload it
             var pf = pend[x.k];
-            if (window.SELVI_LOCAL_ADMIN) { v = pf.url; }
-            else {
-              var path = 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.webp';
-              uploads.push(sb.storage.from('product-images').upload(path, pf.blob, { contentType: 'image/webp' }).then(function (r) { if (r.error) throw r.error; }));
-              v = path;
-            }
+            v = pf.url;
           }
           data[x.k] = v || null; return;
         }

@@ -846,3 +846,22 @@ html { scroll-behavior: smooth; scroll-padding-top: 90px; }
 .nav-user:hover { background: rgba(255, 215, 0, 0.2); transform: scale(1.08); }
 .nav-user.in { background: linear-gradient(135deg, var(--gold-primary), var(--gold-secondary)); color: #000; border-color: transparent; }
 .mobile-login { font-weight: 700; }
+
+/* ===== Brand lockup (new logo: firework burst + wordmark; follows dark / light theme) ===== */
+.brand-lockup { display: inline-flex; align-items: center; gap: 10px; line-height: 1; text-decoration: none; }
+.brand-lockup .bl-mark { width: 40px; height: 40px; flex: none; filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.35)); transition: transform .5s ease; }
+.nav-brand-wrap:hover .bl-mark, .footer-logo-link:hover .bl-mark, .adm-bar-brand:hover .bl-mark { transform: rotate(30deg) scale(1.06); }
+.brand-lockup .bl-text { display: flex; flex-direction: column; gap: 4px; }
+.brand-lockup b { font-family: "Cinzel", Georgia, serif; font-weight: 800; font-size: 1.55rem; letter-spacing: .03em; color: #ffffff; }
+.brand-lockup small { font-family: "Inter", system-ui, sans-serif; font-weight: 600; font-size: .56rem; letter-spacing: .24em; text-transform: uppercase; color: #FFD700; white-space: nowrap; }
+.bl-foot .bl-mark { width: 64px; height: 64px; }
+.bl-foot b { font-size: 2.3rem; }
+.bl-foot small { font-size: .72rem; }
+.bl-adm .bl-mark { width: 32px; height: 32px; }
+.bl-adm b { font-size: 1.25rem; }
+.bl-adm small { display: none; }
+[data-theme="light"] .brand-lockup b { color: #0a0a0a; }
+[data-theme="light"] .brand-lockup small { color: #E07B00; }
+[data-theme="light"] .brand-lockup .bl-mark { filter: drop-shadow(0 1px 3px rgba(224, 123, 0, 0.35)); }
+@media (max-width: 768px) { .bl-nav .bl-mark { width: 34px; height: 34px; } .bl-nav b { font-size: 1.3rem; } .bl-nav small { font-size: .5rem; } }
+@media (max-width: 380px) { .bl-nav small { display: none; } .bl-nav .bl-mark { width: 30px; height: 30px; } .bl-nav b { font-size: 1.15rem; } .bl-foot b { font-size: 1.8rem; } }

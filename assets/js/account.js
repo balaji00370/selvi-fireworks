@@ -15,10 +15,7 @@
     save: function (token, customer) { wr(KEY_T, token); wr(KEY_P, JSON.stringify(customer)); },
     clear: function () { wr(KEY_T, null); wr(KEY_P, null); },
     api: function (action, body) {
-      if (!O.remote) {
-        return new Promise(function (ok, bad) { try { ok(LOCAL_API[action](body || {})); } catch (e) { bad(e); } });
-      }
-      return O.call('account', Object.assign({ action: action }, body || {}), null, { 'x-customer-token': A.token() });
+      return new Promise(function (ok, bad) { try { ok(LOCAL_API[action](body || {})); } catch (e) { bad(e); } });
     },
     logout: function () {
       var done = function () { A.clear(); };
@@ -27,7 +24,7 @@
   };
   w.SelviAccount = A;
 
-  /* ---- test mode (no Supabase yet): accounts live in this browser and the OTP is shown on screen ---- */
+  /* ---- accounts live in this browser and the OTP is shown on screen ---- */
   function lread(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
   function lwrite(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function lerr(msg, status) { var e = new Error(msg); e.status = status; return e; }
@@ -37,18 +34,32 @@
     var m = lread('selvi-local-sessions', {})[t]; if (!m) return null;
     var c = lread('selvi-local-customers', {})[m]; return c ? { name: c.name, mobile: m, email: c.email || '' } : null;
   }
+  function startSession(m, c) {
+    var token = 'local-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    var ss = lread('selvi-local-sessions', {}); ss[token] = m; lwrite('selvi-local-sessions', ss);
+    return { ok: true, token: token, customer: { name: c.name, mobile: m, email: c.email || '' } };
+  }
   var LOCAL_API = {
     request_otp: function (b) {
       var m = mob10(b.mobile);
       if (!/^[6-9]\d{9}$/.test(m)) throw lerr('Enter a valid 10-digit mobile number.', 400);
       var has = !!lread('selvi-local-customers', {})[m];
-      var norm = function (x) { return String(x || '').trim().replace(/\s+/g, ' ').toLowerCase(); };
       if (String(b.name || '').trim().length < 2) throw lerr('Please enter your name.', 400);
-      if (b.mode === 'login' && !has) throw lerr('No account found for this number. Please sign up first.', 404);
-      if (b.mode === 'login' && norm(lread('selvi-local-customers', {})[m].name) !== norm(b.name)) throw lerr('The name and mobile number do not match. Please check them.', 404);
+      if (b.mode === 'signup' && has) throw lerr('This number already has an account. Please log in.', 409);
       var code = String(Math.floor(100000 + Math.random() * 900000));
       lwrite('selvi-local-otp', { mobile: m, code: code, exp: Date.now() + 600000, tries: 0 });
       return { ok: true, dev_code: code };
+    },
+    /* log in with name + mobile number (the code is needed only when signing up) */
+    login: function (b) {
+      var m = mob10(b.mobile);
+      var norm = function (x) { return String(x || '').trim().replace(/\s+/g, ' ').toLowerCase(); };
+      if (!/^[6-9]\d{9}$/.test(m)) throw lerr('Enter a valid 10-digit mobile number.', 400);
+      if (String(b.name || '').trim().length < 2) throw lerr('Please enter your name.', 400);
+      var c = lread('selvi-local-customers', {})[m];
+      if (!c) throw lerr('No account found for this number. Please sign up first.', 404);
+      if (norm(c.name) !== norm(b.name)) throw lerr('The name and mobile number do not match. Please check them.', 404);
+      return startSession(m, c);
     },
     verify_otp: function (b) {
       var m = mob10(b.mobile), o = lread('selvi-local-otp', null);
@@ -62,9 +73,7 @@
         cs[m] = { name: String(b.name).trim(), email: String(b.email || '').trim() };
         lwrite('selvi-local-customers', cs);
       }
-      var token = 'local-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-      var ss = lread('selvi-local-sessions', {}); ss[token] = m; lwrite('selvi-local-sessions', ss);
-      return { ok: true, token: token, customer: { name: cs[m].name, mobile: m, email: cs[m].email || '' } };
+      return startSession(m, cs[m]);
     },
     me: function () { var u = localUser(); if (!u) throw lerr('Please log in again.', 401); return { ok: true, customer: u }; },
     orders: function () {

@@ -124,3 +124,13 @@
 .product-photo .product-icon { display: none; }
 .product-photo.no-img .product-icon { display: block; }
 .product-photo.no-img img { display: none; }
+
+/* Selvi Fireworks brand mark on every product photo */
+.product-photo { position: relative; }
+.product-photo::after {
+  content: ""; position: absolute; left: 8px; bottom: 8px; width: 64px; height: 30px;
+  background: rgba(255, 255, 255, 0.92) url("../images/logo.png") center / contain no-repeat;
+  border-radius: 6px; padding: 2px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); pointer-events: none;
+}
+.product-photo.no-img::after { display: none; }
+@media (max-width: 420px) { .product-photo::after { width: 54px; height: 26px; left: 6px; bottom: 6px; } }
