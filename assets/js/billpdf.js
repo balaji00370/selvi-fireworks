@@ -12,9 +12,24 @@
     }
     return 0;
   }
+  /* the two PDF libraries are big, so they are fetched only when someone asks for a PDF (not on every page view) */
+  function loadScript(src) {
+    return new Promise(function (res) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = res; document.head.appendChild(s); });
+  }
+  function libs() {
+    return Promise.all([w.html2canvas ? 0 : loadScript('assets/js/vendor/html2canvas.min.js'), w.jspdf ? 0 : loadScript('assets/js/vendor/jspdf.umd.min.js')]);
+  }
   w.SelviBillPdf = {
     download: function (sheet, no, btn, fallback) {
-      if (!w.html2canvas || !w.jspdf) { if (fallback) fallback(); return Promise.resolve(); }
+      if (!w.html2canvas || !w.jspdf) {
+        var self = this, label = btn ? btn.textContent : '';
+        if (btn) { btn.disabled = true; btn.textContent = 'Preparing PDF\u2026'; }
+        return libs().then(function () {
+          if (btn) { btn.disabled = false; btn.textContent = label; }
+          if (!w.html2canvas || !w.jspdf) { if (fallback) fallback(); return; }
+          return self.download(sheet, no, btn, fallback);
+        });
+      }
       var old = btn ? btn.textContent : '';
       if (btn) { btn.disabled = true; btn.textContent = 'Preparing PDF\u2026'; }
       // work on an A4-width copy placed off screen, so the row positions we measure are the ones that get drawn
