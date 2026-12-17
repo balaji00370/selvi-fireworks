@@ -48,7 +48,9 @@
 }</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="assets/css/base.css?v=97" />
   <link rel="stylesheet" href="assets/css/home.css?v=36" />
   <link rel="stylesheet" href="assets/css/responsive.css?v=36" />
@@ -56,9 +58,9 @@
   <link rel="stylesheet" href="assets/css/light.css?v=119" />
   <link rel="stylesheet" href="assets/css/flip.css?v=16" />
   <link rel="stylesheet" href="assets/css/mobile.css?v=109" />
-  <link rel="stylesheet" href="assets/css/lemon.css?v=6" />
+  <link rel="stylesheet" href="assets/css/amber.css?v=61" />
 </head>
-<body>
+<body class="site">
 <a class="skip-link" href="#main-content">Skip to content</a>
 
 <!-- Page Loader -->
@@ -71,7 +73,7 @@
 <nav id="navbar">
   <div class="container nav-inner">
     <a href="index.html" class="nav-brand-wrap">
-      <span class="brand-lockup bl-nav" role="img" aria-label="Selvi Fireworks Industries, Sivakasi"><img class="bl-mark bl-seal" src="assets/images/brand-seal.png" alt="" width="52" height="52"><span class="bl-text"><b>Selvi&rsquo;s</b><small>Fireworks Industries</small></span></span>
+      <span class="brand-lockup bl-nav" role="img" aria-label="Selvi Fireworks Industries, Sivakasi"><img class="bl-mark bl-seal" src="assets/images/brand-seal-112.webp" alt="" width="52" height="52"><span class="bl-text"><b>Selvi&rsquo;s</b><small>Fireworks Industries</small></span></span>
     </a>
     <form class="nav-search" role="search" action="products.html" method="get"><input type="search" name="q" placeholder="Search for crackers, gift boxes, rockets..." aria-label="Search products" autocomplete="off"><button type="submit" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button></form>
     <ul class="nav-links">
@@ -154,7 +156,7 @@
   <div class="hero-visual hv-poster">
     <div class="hv-stage hv-slider" role="region" aria-roledescription="carousel" aria-label="Our products">
       <div class="hv-slide on" data-name="240 Big Fun">
-        <a class="hv-frame" href="booknow.html" aria-label="240 Big Fun multi colour shots - book now"><img src="assets/images/banners/240-bigfun-nobox.webp" alt="Selvi Fireworks 240 Big Fun multi colour shots: multi colours, bright effects, long lasting, safe and reliable" width="1122" height="1402" fetchpriority="high"></a>
+        <a class="hv-frame" href="booknow.html" aria-label="240 Big Fun multi colour shots - book now"><img fetchpriority="high" src="assets/images/banners/240-bigfun-nobox.webp" alt="Selvi Fireworks 240 Big Fun multi colour shots: multi colours, bright effects, long lasting, safe and reliable" width="1122" height="1402" fetchpriority="high"></a>
         <img class="hv-box box-a" src="assets/images/banners/240-bigfun-box-clean.webp" alt="Selvi 240 Big Fun multi colour shots box" width="1534" height="448">
         <span class="hv-chip hv-chip-a" aria-hidden="true"><b>240</b> Shots</span>
         <span class="hv-chip hv-chip-b" aria-hidden="true">&#127878; Multi Color Shots</span>
@@ -163,7 +165,7 @@
       <div class="hv-slide" data-name="Miracle Magic">
         <a class="hv-frame" href="booknow.html" aria-label="Miracle 60 Shots - book now">
           <span class="pst pst-miracle">
-            <img class="pst-bg" src="assets/images/banners/poster-white.webp" alt="" width="1122" height="1402">
+            <img class="pst-bg" data-src="assets/images/banners/poster-white.webp" alt="" width="1122" height="1402">
             <span class="pst-shots"><b>60</b>Shots</span>
             <span class="pst-kicker">Selvi&rsquo;s</span>
             <span class="pst-title" aria-hidden="true"><i>M</i><i>i</i><i>r</i><i>a</i><i>c</i><i>l</i><i>e</i></span>
@@ -171,7 +173,7 @@
             <span class="pst-facts"><span><b>60</b>Shots</span><span><b>Magic</b>Miracle</span><span><b>Selvi</b>Fireworks</span><span><b>Made in</b>Sivakasi</span></span>
           </span>
         </a>
-        <img class="hv-box box-b" src="assets/images/banners/miracle-60-box.webp" alt="Selvi Miracle Magic 60 shots box" width="911" height="349">
+        <img class="hv-box box-b" fetchpriority="low" decoding="async" data-src="assets/images/banners/miracle-60-box.webp" alt="Selvi Miracle Magic 60 shots box" width="911" height="349">
         <span class="hv-chip hv-chip-a" aria-hidden="true"><b>60</b> Shots</span>
         <span class="hv-chip hv-chip-b" aria-hidden="true">&#10024; Miracle Magic</span>
         <a class="hv-cta" href="booknow.html"><span>Miracle Magic</span><b>Book Now &rarr;</b></a>
@@ -179,7 +181,7 @@
       <div class="hv-slide" data-name="StarCraft 50 Shot">
         <a class="hv-frame" href="booknow.html" aria-label="StarCraft 50 Shot - book now">
           <span class="pst pst-star">
-            <img class="pst-bg" src="assets/images/banners/poster-white.webp" alt="" width="1122" height="1402">
+            <img class="pst-bg" data-src="assets/images/banners/poster-white.webp" alt="" width="1122" height="1402">
             <span class="pst-shots"><b>50</b>Shots</span>
             <span class="pst-kicker">Selvi&rsquo;s</span>
             <span class="pst-title" aria-hidden="true"><i>S</i><i>t</i><i>a</i><i>r</i><i>C</i><i>r</i><i>a</i><i>f</i><i>t</i></span>
@@ -187,7 +189,7 @@
             <span class="pst-facts"><span><b>50</b>Shots</span><span><b>Tail</b>Crackling</span><span><b>Selvi</b>Fireworks</span><span><b>Made in</b>Sivakasi</span></span>
           </span>
         </a>
-        <img class="hv-box box-c" src="assets/images/banners/starcraft-50-box.webp" alt="Selvi StarCraft 50 shot tail crackling box" width="1463" height="487">
+        <img class="hv-box box-c" fetchpriority="low" decoding="async" data-src="assets/images/banners/starcraft-50-box.webp" alt="Selvi StarCraft 50 shot tail crackling box" width="1463" height="487">
         <span class="hv-chip hv-chip-a" aria-hidden="true"><b>50</b> Shot</span>
         <span class="hv-chip hv-chip-b" aria-hidden="true">&#127878; Tail Crackling</span>
         <a class="hv-cta" href="booknow.html"><span>StarCraft 50 Shot</span><b>Book Now &rarr;</b></a>
@@ -293,31 +295,24 @@
         <span class="section-label">Our Story</span>
         <h2 class="section-title">A <span class="text-gold">Legacy</span> of Light</h2>
         <div class="divider divider-left"></div>
-        <p>Selvi Fireworks Industries is a proud family-owned business rooted in Sivakasi — India's fireworks capital — run by the Elangovan family. For decades, we have been crafting premium-quality fireworks that light up celebrations across the nation.</p>
-        <p>From humble beginnings in Sivakasi's vibrant fireworks belt, we have grown into a trusted manufacturer known for uncompromising quality, safety compliance, and a passion for bringing joy to every celebration — big or small.</p>
-        <a href="about.html" class="btn btn-outline" style="margin-top:16px;">Learn Our Story →</a>
+        <p class="lg-lead">Selvi Fireworks Industries is a proud <mark>family-owned business</mark> rooted in Sivakasi &mdash; India's fireworks capital &mdash; run by the Elangovan family. For decades, we have been crafting premium-quality fireworks that light up celebrations across the nation.</p>
+        <p class="lg-sub">From humble beginnings in Sivakasi's vibrant fireworks belt, we have grown into a trusted manufacturer known for uncompromising quality, safety compliance, and a passion for bringing joy to every celebration &mdash; big or small.</p>
+        <ul class="lg-chips" aria-label="About us in short">
+          <li><span aria-hidden="true">&#128106;</span>Family-owned</li>
+          <li><span aria-hidden="true">&#128205;</span>Sivakasi</li>
+          <li><span aria-hidden="true">&#128737;&#65039;</span>Quality &amp; safety</li>
+        </ul>
+        <a href="about.html" class="btn btn-primary lg-btn">Learn Our Story <span aria-hidden="true">&rarr;</span></a>
       </div>
-      <div class="stats-grid anim-fade-right">
-        <div class="stat-card">
-          <div class="stat-icon">📅</div>
-          <div>
-            <div class="stat-number" data-count="25" data-suffix="+">25+</div>
-            <div class="stat-label">Years of Experience</div>
-          </div>
+      <div class="legacy-col anim-fade-right">
+        <div class="lg-hero">
+          <span class="lg-ic" aria-hidden="true">&#128197;</span>
+          <div class="lg-hero-text"><b data-count="25" data-suffix="+">25+</b><span>Years of Experience</span></div>
+          <i class="lg-badge">Family owned &middot; Sivakasi</i>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon">🎆</div>
-          <div>
-            <div class="stat-number" data-count="500" data-suffix="+">500+</div>
-            <div class="stat-label">Products in Catalogue</div>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">🗺️</div>
-          <div>
-            <div class="stat-number" data-count="28" data-suffix="+">28+</div>
-            <div class="stat-label">States We Deliver To</div>
-          </div>
+        <div class="lg-pair">
+          <div class="lg-tile"><span class="lg-ic" aria-hidden="true">&#127878;</span><b data-count="500" data-suffix="+">500+</b><span>Products in Catalogue</span></div>
+          <div class="lg-tile"><span class="lg-ic" aria-hidden="true">&#128506;&#65039;</span><b data-count="28" data-suffix="+">28+</b><span>States We Deliver To</span></div>
         </div>
       </div>
     </div>
@@ -391,7 +386,7 @@
       <!-- Brand -->
       <div class="footer-brand">
         <a href="index.html" class="footer-logo-link">
-          <img src="assets/images/logo.png" alt="Selvi Fireworks Industries" class="footer-logo-img">
+          <img src="assets/images/logo.png" alt="Selvi Fireworks Industries" class="footer-logo-img" loading="lazy" decoding="async" width="640" height="335">
         </a>
         <p class="footer-tagline">Lighting Up Every Celebration Since Sivakasi. Premium quality fireworks, crafted with passion by the Elangovan family in India's fireworks capital.</p>
         <div class="footer-social">
@@ -454,7 +449,7 @@
 </footer>
 
 <script src="assets/js/theme.js?v=2"></script>
-<script src="assets/js/main.js?v=8"></script>
+<script src="assets/js/main.js?v=11"></script>
 
 <!-- Floating contact buttons -->
 <div class="fab-stack">
@@ -462,9 +457,10 @@
   <a class="fab fab-call" href="tel:+919159017999" aria-label="Call Selvi Fireworks" title="Call us"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
 </div>
 <script src="assets/js/search.js?v=1"></script>
+<script src="assets/js/motion.js?v=4"></script>
 <script src="assets/js/dialog.js?v=5"></script>
 <script src="assets/js/reviews.js?v=4"></script>
-<script src="assets/js/crackers.js?v=5"></script>
-<script src="assets/js/hero-slider.js?v=1"></script>
+<script src="assets/js/crackers.js?v=7"></script>
+<script src="assets/js/hero-slider.js?v=2"></script>
 </body>
 </html>

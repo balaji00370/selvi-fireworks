@@ -16,6 +16,7 @@
     W = r.width; H = r.height; S = W < 700 ? 0.62 : 1;
     cv.width = Math.round(W * d); cv.height = Math.round(H * d);
     cx.setTransform(d, 0, 0, d, 0, 0);
+    if (typeof run === "function") run();
   }
   /* where the sparkler stands (computers only) */
   function spots() {
@@ -28,7 +29,7 @@
     if (s.sparkler) {
       for (i = 0; i < 2.4 * k; i++) {
         a = rnd(0, Math.PI * 2); v = rnd(30, 120);
-        add(s.sparkler.x, s.sparkler.y, Math.cos(a) * v, Math.sin(a) * v, rnd(0.18, 0.5), pick(['#8B4DF0', '#E5C900', '#A66BFF']), 40, rnd(0.9, 1.8));
+        add(s.sparkler.x, s.sparkler.y, Math.cos(a) * v, Math.sin(a) * v, rnd(0.18, 0.5), pick(['#FFB020', '#FFC85A', '#1B2340']), 40, rnd(0.9, 1.8));
       }
     }
   }
@@ -42,7 +43,7 @@
   }
   function glow(x, y, r) {
     var f = r * (0.85 + Math.random() * 0.3), g = cx.createRadialGradient(x, y, 0, x, y, f);
-    g.addColorStop(0, 'rgba(255, 242, 26, 0.95)'); g.addColorStop(0.4, 'rgba(166, 107, 255, 0.45)'); g.addColorStop(1, 'rgba(166, 107, 255, 0)');
+    g.addColorStop(0, 'rgba(255, 214, 120, 0.95)'); g.addColorStop(0.4, 'rgba(255, 176, 32, 0.45)'); g.addColorStop(1, 'rgba(255, 176, 32, 0)');
     cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, f, 0, Math.PI * 2); cx.fill();
   }
 
@@ -65,7 +66,8 @@
     requestAnimationFrame(frame);
   }
   function run() {
-    var go = seen && !document.hidden;
+    var go = seen && !document.hidden && W > 960;   // the sparkler is shown on computers only
+    if (!go) cx.clearRect(0, 0, W, H);
     if (go && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
     else if (!go) running = false;
   }

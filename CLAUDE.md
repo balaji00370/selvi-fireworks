@@ -17,7 +17,7 @@
   (every rule scoped `[data-theme="light"]`; every page has `data-theme="light"`). Do not bring dark mode back. All phone/tablet fixes go in `assets/css/mobile.css` (loaded last).
 - After editing a CSS/JS file, bump its `?v=N` in the `<link>`/`<script>` tags of the pages that use it (browser cache).
 - Check visual changes in a real browser before saying they are done (headless Edge; see CONTEXT.md → Testing).
-- Colours follow the current theme in `assets/css/lemon.css` (user decision 2026-12-08: lemon #FFF21A, charcoal #171717, lavender #A66BFF, white; loaded last, so theme changes go there). Do not add other colours.
+- Colours follow the current theme in `assets/css/amber.css` (user decision 2026-12-15: Linen #F4EEE4 60%, Navy #1B2340 30%, Amber #FFB020 10%; loaded last, so theme changes go there; built by scratchpad make_amber.py from lemon.css + amber_extra.css). Do not add other colours.
 - Never invent business facts (licence numbers, prices, phone numbers, social links). Ask the user.
 - Keep test scripts and screenshots in the session scratchpad, never in the project.
 - Reply to the user in simple English; they are not a developer. Be concise.

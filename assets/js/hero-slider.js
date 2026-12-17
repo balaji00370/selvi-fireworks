@@ -6,7 +6,16 @@
   var dots = Array.prototype.slice.call(stage.querySelectorAll('[data-go]'));
   var live = stage.querySelector('.hv-live'), at = 0;
 
+  // posters 2 and 3 download after the page has loaded, so the first poster and the page load faster
+  var warmed = false;
+  function warm() {
+    if (warmed) return; warmed = true;
+    Array.prototype.forEach.call(stage.querySelectorAll('img[data-src]'), function (im) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); });
+  }
+  if (document.readyState === 'complete') setTimeout(warm, 400); else window.addEventListener('load', function () { setTimeout(warm, 400); });
+
   function show(n) {
+    if (n !== 0) warm();
     at = (n + slides.length) % slides.length;
     slides.forEach(function (s, i) {
       s.classList.toggle('on', i === at);

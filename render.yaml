@@ -4,3 +4,17 @@ services:
     runtime: static
     buildCommand: echo "No build step"
     staticPublishPath: .
+    # Browsers keep the files they have already downloaded (CSS/JS carry ?v=N, so a new number always fetches the new file)
+    headers:
+      - path: /assets/css/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /assets/js/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /assets/images/*
+        name: Cache-Control
+        value: public, max-age=604800
+      - path: /assets/videos/*
+        name: Cache-Control
+        value: public, max-age=604800

@@ -6,14 +6,13 @@
   'use strict';
 
   // ── Page Loader ──────────────────────────────
-  window.addEventListener('load', function () {
+  /* hide it as soon as the page can be read; images keep loading behind */
+  function hideLoader() {
     var loader = document.getElementById('page-loader');
-    if (loader) {
-      setTimeout(function () {
-        loader.classList.add('hidden');
-      }, 600);
-    }
-  });
+    if (loader) loader.classList.add('hidden');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(hideLoader, 80); });
+  else setTimeout(hideLoader, 80);
 
   // ── Navbar Scroll Behaviour ──────────────────
   var navbar = document.getElementById('navbar');
@@ -264,6 +263,8 @@
   (function () {
     var canvas = document.getElementById('fw-canvas');
     if (!canvas) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var small = window.innerWidth < 700;   // phones: fewer sparks
 
     var ctx = canvas.getContext('2d');
     var particles = [];
@@ -299,7 +300,7 @@
     }
 
     function explodeRocket(rocket) {
-      var count = Math.floor(random(60, 120));
+      var count = Math.floor(small ? random(26, 44) : random(50, 90));
       for (var i = 0; i < count; i++) {
         var angle = (Math.PI * 2 / count) * i + random(-0.1, 0.1);
         var speed = random(1, 6);
@@ -321,7 +322,10 @@
     var frameCount = 0;
     var rocketInterval = 80;
 
+    /* runs only while the banner is on screen and the tab is open */
+    var visible = true, running = false;
     function animate() {
+      if (!visible || document.hidden) { running = false; return; }
       requestAnimationFrame(animate);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -355,10 +359,7 @@
         ctx.beginPath();
         ctx.arc(r.x, r.y, 3, 0, Math.PI * 2);
         ctx.fillStyle = r.color;
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = r.color;
         ctx.fill();
-        ctx.shadowBlur = 0;
 
         if (r.y <= r.targetY) {
           explodeRocket(r);
@@ -380,16 +381,19 @@
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fillStyle = p.color;
         ctx.globalAlpha = p.alpha;
-        ctx.shadowBlur = 6;
-        ctx.shadowColor = p.color;
         ctx.fill();
-        ctx.shadowBlur = 0;
         ctx.globalAlpha = 1;
         return true;
       });
     }
 
-    animate();
+    /* starts only after the page has finished loading, so it never competes with the first paint */
+    var started = false;
+    function wake() { if (started && !running && visible && !document.hidden) { running = true; requestAnimationFrame(animate); } }
+    if (window.IntersectionObserver) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; wake(); }).observe(canvas);
+    document.addEventListener('visibilitychange', wake);
+    function begin() { setTimeout(function () { started = true; wake(); }, 600); }
+    if (document.readyState === 'complete') begin(); else window.addEventListener('load', begin);
 
     // Initial rockets
     setTimeout(function () { rockets.push(createRocket()); }, 500);
